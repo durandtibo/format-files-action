@@ -234,6 +234,12 @@ in write mode (including idempotency) and check mode:
   weekly with the released action. This is also the check that covers the pull request creation,
   which the action tests cannot do without side effects.
 
+## Signed release archives
+
+A workflow attaches a source archive and its Sigstore bundle (`.sigstore.json`) to each new
+release. Check a downloaded archive with
+`gh attestation verify <archive> --repo durandtibo/format-files-action`.
+
 ## License
 
 Distributed under the [BSD 3-Clause License](LICENSE).
