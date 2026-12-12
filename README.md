@@ -226,7 +226,7 @@ runners listed by [`durandtibo/workflow-config-action`](https://github.com/duran
 in write mode (including idempotency) and check mode:
 
 - `ci.yaml` (pull requests, pushes to `main`, nightly) tests the current code through
-  `ci-format.yaml` (lint), `ci-export.yaml` (the files shipped by `git archive`), `ci-readme.yaml`
+  `ci-format.yaml` (lint), `ci-export.yaml` (the archive made by `git archive`), `ci-readme.yaml`
   (the README inputs, outputs and defaults match `action.yml`) and `ci-action.yaml` (the action
   itself, `uses: ./`).
 - `nightly.yaml` tests the latest release by calling `ci-action.yaml` with `use-released: true`.

@@ -59,13 +59,15 @@ properties the action must have (P1 to P12) and the planned changes; check a cha
   introduce Windows-only assumptions or GNU-only/BSD-only tool flags in the Makefile targets.
 - Workflows use least-privilege `permissions` and set `timeout-minutes` on jobs. They do not use
   `concurrency`.
-- Only ship what the action needs at runtime: `action.yml`, `LICENSE`, the root `Makefile` and
-  `.make/` are exported, and `.gitattributes` marks everything else `export-ignore`. Never
-  `export-ignore` the `Makefile` or `.make/`. When the action starts using a new file, un-ignore it
-  there and add it to `EXPECTED_FILES` in `dev/check_export.sh`. Never make the action read tests,
-  fixtures or other repo files that are not exported. Check the exported set with `make check-export`
-  (`dev/check_export.sh`, run by `ci-export.yaml`), or by hand with
-  `git archive --worktree-attributes HEAD | tar t`.
+- Ship everything by default and ignore only the directories that the action does not use at runtime
+  (`.gitattributes`: `dev/` and `review/`). The archive is also what tools such as OpenSSF Scorecard
+  read (the GitHub tarball applies `export-ignore`), so `README.md`, `SECURITY.md`, `CODEOWNERS` and
+  `.github/` must stay in it. Do not ignore a small file to save space. When the action starts using
+  a new file, add it to `REQUIRED` in `dev/check_export.sh`; if it is in an ignored directory, move
+  it or stop ignoring the directory. Never make the action read the ignored directories. Check the
+  archive with `make check-export` (it runs on the committed `HEAD`) or `git archive
+--worktree-attributes HEAD | tar t`. Never `export-ignore` the `Makefile` or `.make/`: the action
+  runs them.
 
 ## Makefile rules (`Makefile`, `.make/`)
 
@@ -95,8 +97,7 @@ Files are prefixed by role:
     `durandtibo/workflow-config-action`, with the same keys in every action repository (`os_matrix`,
     `os_macos`, `os_latest`, `python_versions`, `python_versions_standard`) and passes it to the test jobs as
     `test-matrix`. The supported OS list lives in that action, never hardcoded in this repo.
-  - `ci-export.yaml`: runs `make check-export`: the files shipped by `git archive` are exactly the
-    files the action needs (`uses: ./` hides an `export-ignore` mistake).
+  - `ci-export.yaml`: checks the archive (`make check-export`, `dev/check_export.sh`).
   - `ci-readme.yaml`: runs `make check-readme` (`dev/check_readme_sync.sh`): the README inputs,
     outputs and defaults are those of `action.yml`.
   - `ci-format.yaml`: runs the `make lint-*` / `make check-format-shell` targets.
@@ -178,8 +179,8 @@ Rules:
 - Every input that changes what the action does (`check`, `create-pull-request`) has a case that
   proves it reached the action. Inputs only forwarded to `peter-evans/create-pull-request`
   (`token`, `branch`, `title`, ...) cannot be tested in CI without side effects: say so in the PR.
-- Check what is shipped: the exported set (`make check-export`) must contain every file the action
-  needs, because `uses: ./` runs the whole checkout and hides a missing file.
+- Check what is shipped: the archive (`make check-export`) must contain every file the action needs
+  and stay small, because `uses: ./` runs the whole checkout and hides a missing file.
 - Keep the README inputs, outputs and tool table in step with `action.yml`.
 
 ## Reporting

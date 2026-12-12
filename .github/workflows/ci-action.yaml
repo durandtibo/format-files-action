@@ -638,7 +638,7 @@ jobs:
           grep -q 'name = "x"' tmp-format-test/bad.toml
   # The action runs from the exported archive, i.e. only the files a release ships. `uses: ./`
   # in the other jobs runs the whole checkout and would hide a file that is export-ignore'd by
-  # mistake (ci-export.yaml checks the list of files, this job checks that the action works).
+  # mistake (ci-export.yaml checks the archive, this job checks that the action works).
   test-export:
     needs: get-matrix
     # The released action is already the exported archive
